@@ -1,0 +1,121 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Fruit Shop</title>
+    <style>
+        body {
+            font-family: Poppins, sans-serif;
+            background-color: #f2faff;
+            margin: 0;
+            padding: 0;
+            text-align: center;
+        }
+        header {
+            background-color: #00B4D8;
+            color: white;
+            padding: 20px 0;
+            font-size: 28px;
+            font-weight: bold;
+            position: relative;
+        }
+        .filter-bar {
+            background: #B0E4F4;
+            padding: 15px;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            gap: 10px;
+            flex-wrap: wrap;
+        }
+        select, input {
+            padding: 8px;
+            border-radius: 8px;
+            border: 1px solid #00B4D8;
+            outline: none;
+        }
+        button {
+            background-color: #00B4D8;
+            color: white;
+            border: none;
+            border-radius: 8px;
+            padding: 8px 15px;
+            cursor: pointer;
+        }
+        button:hover {
+            background-color: #0096C7;
+        }
+        .product-list {
+            display: flex;
+            flex-wrap: wrap;
+            justify-content: center;
+            padding: 30px;
+        }
+        .product-card {
+            background-color: white;
+            border-radius: 15px;
+            box-shadow: 0 2px 6px rgba(0,0,0,0.1);
+            margin: 15px;
+            padding: 20px;
+            width: 250px;
+            text-align: center;
+            transition: transform 0.3s ease;
+        }
+        .product-card:hover {
+            transform: scale(1.05);
+        }
+        img {
+            width: 100%;
+            height: 180px;
+            object-fit: cover;
+            border-radius: 10px;
+        }
+        h3 {
+            color: #0077B6;
+        }
+        .price {
+            font-size: 18px;
+            font-weight: bold;
+            color: #0096C7;
+        }
+    </style>
+</head>
+<body>
+    <header>🍎 Welcome to the Fruit Shop 🍌</header>
+
+    <!-- Filter Bar -->
+    <form method="GET" class="filter-bar">
+        <select name="category">
+            <option value="All" {% if selected_category == 'All' %}selected{% endif %}>All Categories</option>
+            <option value="Citrus" {% if selected_category == 'Citrus' %}selected{% endif %}>Citrus</option>
+            <option value="Berries" {% if selected_category == 'Berries' %}selected{% endif %}>Berries</option>
+            <option value="Tropical" {% if selected_category == 'Tropical' %}selected{% endif %}>Tropical</option>
+            <option value="Stone Fruit" {% if selected_category == 'Stone Fruit' %}selected{% endif %}>Stone Fruit</option>
+            <option value="Others" {% if selected_category == 'Others' %}selected{% endif %}>Others</option>
+        </select>
+
+        <input type="number" name="min_price" placeholder="Min Price" value="{{ min_price }}">
+        <input type="number" name="max_price" placeholder="Max Price" value="{{ max_price }}">
+        <button type="submit">Filter</button>
+        <a href="{% url 'home' %}" style="color:#00B4D8;text-decoration:none;">Reset</a>
+    </form>
+
+    <!-- Product List -->
+    <div class="product-list">
+        {% for product in products %}
+        <div class="product-card">
+            {% if product.image %}
+            <img src="{{ product.image.url }}" alt="{{ product.name }}">
+            {% endif %}
+            <h3>{{ product.name }}</h3>
+            <p class="price">₹{{ product.price }}</p>
+            <p>{{ product.description }}</p>
+            <a href="{% url 'add_to_cart' product.id %}" class="btn">Add to Cart</a>
+        </div>
+        {% empty %}
+        <p>No products found for selected filters.</p>
+        {% endfor %}
+    </div>
+</body>
+</html>

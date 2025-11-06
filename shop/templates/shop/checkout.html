@@ -1,0 +1,149 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Checkout | Fruit Shop</title>
+  <style>
+    body {
+      font-family: Poppins, sans-serif;
+      background-color: #f2faff;
+      margin: 0;
+      padding: 0;
+    }
+    header {
+      background-color: #00B4D8;
+      color: white;
+      text-align: center;
+      padding: 20px 0;
+      font-size: 26px;
+      font-weight: bold;
+    }
+    .checkout-container {
+      max-width: 800px;
+      margin: 40px auto;
+      background: white;
+      border-radius: 15px;
+      box-shadow: 0 4px 10px rgba(0,0,0,0.1);
+      padding: 30px;
+    }
+    h2 {
+      color: #0077B6;
+      text-align: center;
+      margin-bottom: 25px;
+    }
+    form {
+      display: flex;
+      flex-direction: column;
+      gap: 15px;
+    }
+    input, textarea {
+      width: 100%;
+      padding: 12px;
+      border: 1px solid #ccc;
+      border-radius: 8px;
+      font-size: 15px;
+    }
+    textarea {
+      resize: vertical;
+    }
+    .order-summary {
+      margin-top: 25px;
+      border-top: 2px solid #00B4D8;
+      padding-top: 20px;
+    }
+    .summary-item {
+      display: flex;
+      justify-content: space-between;
+      margin-bottom: 10px;
+    }
+    .summary-item span {
+      color: #555;
+    }
+    .total {
+      font-weight: bold;
+      font-size: 18px;
+      color: #0096C7;
+    }
+    button {
+      background-color: #00B4D8;
+      color: white;
+      padding: 12px;
+      border: none;
+      border-radius: 8px;
+      font-size: 16px;
+      cursor: pointer;
+      margin-top: 20px;
+      transition: background 0.3s;
+    }
+    button:hover {
+      background-color: #0096C7;
+    }
+  </style>
+</head>
+<body>
+  <header>🍓 Checkout - Fruit Shop 🍍</header>
+
+  <div class="checkout-container">
+    <h2>Shipping Information</h2>
+    <form method="post">
+      {% csrf_token %}
+      <input type="text" name="name" placeholder="Full Name" required>
+      <input type="text" name="address" placeholder="Shipping Address" required>
+      <input type="text" name="city" placeholder="City" required>
+      <input type="text" name="state" placeholder="State" required>
+      <input type="text" name="zipcode" placeholder="Postal Code" required>
+      <input type="text" name="phone" placeholder="Phone Number" required>
+
+      <div class="order-summary">
+        <h3>Order Summary 🍇</h3>
+        {% for item in cart_items %}
+          <div class="summary-item">
+            <span>{{ item.product.name }} x {{ item.quantity }}</span>
+            <span>₹{{ item.subtotal }}</span>
+          </div>
+        {% endfor %}
+        <hr>
+        <div class="summary-item total">
+          <span>Total:</span>
+          <span>₹{{ total }}</span>
+        </div>
+      </div>
+
+      <!-- Razorpay Payment Button -->
+      <button id="rzp-button1" type="button">💳 Pay with Razorpay</button>
+    </form>
+  </div>
+
+  <!-- Razorpay Checkout Script -->
+  <script src="https://checkout.razorpay.com/v1/checkout.js"></script>
+  <script>
+    var options = {
+      "key": "{{ razorpay_key }}", // Razorpay public key from Django settings
+      "amount": "{{ amount }}",    // Amount in paise (from backend)
+      "currency": "INR",
+      "name": "Fruit Shop",
+      "description": "Order Payment",
+      "order_id": "{{ order_id }}", // Razorpay order ID from backend
+      "handler": function (response) {
+          // Redirect to payment success page
+          window.location.href = "{% url 'payment_success' %}";
+      },
+      "prefill": {
+          "name": "{{ user.username }}",
+          "email": "{{ user.email }}"
+      },
+      "theme": {
+          "color": "#00B4D8"
+      }
+    };
+
+    var rzp1 = new Razorpay(options);
+    document.getElementById('rzp-button1').onclick = function(e){
+      rzp1.open();
+      e.preventDefault();
+    }
+  </script>
+
+</body>
+</html>
